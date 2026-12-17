@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarketingShop demo</title>
+<meta name="claude:search" content="Klikalne demo aplikacji MarketingShop do zamawiania materiałów marketingowych z kontrolą budżetu. Przełączasz się między rolami przedstawiciela, kierownika, magazynu i administratora, składasz zamówienie, akceptujesz je, wysyłasz i oglądasz raport wydatków. Wygląda jak mobilna aplikacja sklepu firmowego z dolnym paskiem zakładek.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f9,#0d111c);--card:light-dark(#fff,#171d2c);--ink:light-dark(#151b2b,#e8ecf5);--mut:light-dark(#667089,#97a1b8);
+--line:light-dark(#e2e6ee,#262e42);--pri:#2f5bea;--pri2:light-dark(#e7edff,#1c2850);--top:#121829;
+--ok:light-dark(#12804d,#4fd08f);--okb:light-dark(#e2f5eb,#12301f);--warn:light-dark(#a86200,#f5b14a);--warnb:light-dark(#fff1d9,#3a2a10);
+--bad:light-dark(#c42f2f,#ff7b7b);--badb:light-dark(#fbe7e7,#3d1717);--grey:light-dark(#eceff4,#232a3b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #8fa8ff;outline-offset:2px}
+header{background:var(--top);color:#fff;position:sticky;top:0;z-index:5}
+.hd{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+@media(max-width:420px){.who>span{display:none}.brand{font-size:16px}}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--pri);display:grid;place-items:center}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px}
+.who select{background:#222b45;border:1px solid #34405f;color:#fff;border-radius:10px;padding:8px 10px;min-height:44px;font-size:16px}
+.sub{max-width:760px;margin:0 auto;padding:0 16px 10px;display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:#aab4cc}
+.chip{background:#222b45;border-radius:99px;padding:3px 10px;color:#fff}
+main{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.05;margin:6px 0 14px;font-weight:800}
+h2{font-size:18px;margin:26px 0 10px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.cats button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;min-height:40px;font-size:14px}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;font-size:16px;margin-bottom:10px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.prod{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px}
+.ico{width:64px;height:64px;border-radius:12px;display:grid;place-items:center}
+.ico svg{width:34px;height:34px}
+.prod h3{margin:0;font-size:15px;line-height:1.3}
+.prod p{margin:2px 0 6px;font-size:13px;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.price{font-weight:700;font-size:16px}
+.stock{font-size:13px;color:var(--mut)}.low{color:var(--warn)}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{width:40px;height:40px;border:0;background:var(--grey);font-size:18px}
+.step span{width:40px;text-align:center;font-weight:600}
+.btn{border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;background:var(--pri);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.red{background:var(--bad);color:#fff}
+.full{width:100%}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.sum{padding:14px;display:grid;gap:8px;margin-top:12px}
+.sum .row span:last-child{font-weight:600}
+.big{font-size:22px;font-weight:800}
+.okc{color:var(--ok)}.badc{color:var(--bad)}
+textarea,.in{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px}
+.badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.b-SUBMITTED{background:var(--warnb);color:var(--warn)}.b-APPROVED{background:var(--pri2);color:var(--pri)}
+.b-REJECTED{background:var(--badb);color:var(--bad)}.b-CANCELLED{background:var(--grey);color:var(--mut)}.b-SHIPPED{background:var(--okb);color:var(--ok)}
+:root[data-theme=dark] .b-APPROVED{color:#9db4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .b-APPROVED{color:#9db4ff}}
+.ord{padding:14px;display:grid;gap:8px;margin-bottom:10px;width:100%;text-align:left;border:1px solid var(--line)}
+.ord ul{margin:0;padding-left:18px;color:var(--mut);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .in{flex:1;min-width:150px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{padding:14px}.kpi small{color:var(--mut);font-size:13px}.kpi b{display:block;font-size:clamp(20px,5vw,26px);line-height:1.2}
+.hero{background:var(--pri);color:#fff;border:0}.hero small{color:#d6e0ff}
+.bars{padding:6px 14px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.bar:last-child{border-bottom:0}
+.track{grid-column:1/-1;height:8px;border-radius:99px;background:var(--grey);overflow:hidden}
+.track i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.empty{padding:28px 16px;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav div{max-width:760px;margin:0 auto;display:flex}
+nav button{flex:1;border:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut);position:relative}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--pri);font-weight:700}
+nav .dot{position:absolute;top:6px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--top);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}#toast.err{background:var(--bad)}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(560px,calc(100% - 24px));width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dlg{padding:18px;display:grid;gap:10px}
+.dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;font-size:14px}.dl dt{color:var(--mut)}.dl dd{margin:0}
+.note{font-size:13px;color:var(--mut);margin-top:22px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand"><span class="mark">M</span>MarketingShop</div>
+    <label class="who"><span class="sm" style="color:#aab4cc">Rola</span>
+      <select id="role" aria-label="Wybierz rolę">
+        <option value="REP">Przedstawiciel</option>
+        <option value="MANAGER">Kierownik</option>
+        <option value="WAREHOUSE">Magazyn</option>
+        <option value="ADMIN">Administrator</option>
+      </select>
+    </label>
+  </div>
+  <div class="sub" id="sub"></div>
+</header>
+<main id="view"></main>
+<nav><div id="tabs"></div></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const zl = n => n.toLocaleString('pl-PL', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' zł';
+const dt = t => { const d = new Date(t); return d.toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'}) + ' ' + d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}); };
+const round = n => Math.round(n * 100) / 100;
+
+const ST = {SUBMITTED:'Oczekuje na akceptację', APPROVED:'Zaakceptowane', REJECTED:'Odrzucone', CANCELLED:'Anulowane', SHIPPED:'Wysłane'};
+const CAT = {
+  'Druki': ['#2f5bea','<path d="M7 3h7l4 4v14H7z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 11h5M10 14h5M10 17h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'],
+  'Gadżety': ['#f0761c','<rect x="4" y="9" width="16" height="11" rx="1.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6-.5 6-1.5S14 5 12 9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>'],
+  'Stoiska': ['#d1263f','<rect x="7" y="3" width="10" height="15" rx="1" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M9 21l3-3 3 3M9 7h6M9 10h4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
+  'Materiały edukacyjne': ['#0a93b5','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12h3l1.5-2.5 2 5L15 12h2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>']
+};
+const ICONS = {
+  shop:'<path d="M4 7h16l-1.5 12h-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  cart:'<path d="M3 4h2l2.4 11h10.8L20 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/>',
+  list:'<path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/>',
+  check:'<rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12.5l2.5 2.5L16 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  box:'<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z M3 7.5l9 4.5 9-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 12.5h2M3 9h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+};
+const svg = (p, vb='0 0 24 24') => `<svg viewBox="${vb}" aria-hidden="true">${p}</svg>`;
+
+const ME = {REP:3, MANAGER:'m1', WAREHOUSE:'w', ADMIN:'a'};
+const PEOPLE = {m1:'Marek Nowicki', m2:'Ewa Sowa', w:'Tomasz Magazynier', a:'Anna Administratorka'};
+const TABS = {
+  REP:[['catalog','Katalog','shop'],['cart','Koszyk','cart'],['orders','Zamówienia','list']],
+  MANAGER:[['approvals','Akceptacje','check'],['report','Raport','chart']],
+  WAREHOUSE:[['ship','Do wysyłki','box']],
+  ADMIN:[['report','Raport','chart'],['budgets','Budżety','wallet'],['approvals','Zamówienia','check']]
+};
+
+let S;
+
+function fresh() {
+  const t0 = Date.now() - 3 * 864e5;
+  const s = {
+    role:'REP', tab:'catalog', cat:'', q:'', cart:{}, seq:0, clock:t0,
+    products:[
+      [1,'ULT-CARD-A5','Ulotka Cardiomax A5 (op. 100 szt.)','Druki','Ulotka produktowa dla kardiologów.',45,400],
+      [2,'ULT-DIAB-A5','Ulotka Glucofit A5 (op. 100 szt.)','Druki','Linia diabetologiczna.',45,350],
+      [3,'KAL-2027','Kalendarz biurkowy 2027','Gadżety','Z logo firmy, format poziomy.',18.5,600],
+      [4,'DLG-PREM','Długopis premium z grawerem','Gadżety','Metalowy, w etui.',12.9,1500],
+      [5,'NOT-A5','Notes A5 z logo','Gadżety','80 kartek, twarda okładka.',9.4,900],
+      [6,'ROLL-UP','Roll-up konferencyjny 85×200','Stoiska','Z torbą transportową.',320,25],
+      [7,'STAND-LADA','Lada promocyjna składana','Stoiska','Montaż bez narzędzi.',890,6],
+      [8,'MODEL-SERCE','Model anatomiczny serca','Materiały edukacyjne','4-częściowy, do rozmów z lekarzami.',210,40],
+      [9,'PLAKAT-NADC','Plakat: nadciśnienie','Materiały edukacyjne','Do gabinetów, format B2.',6.5,700],
+      [10,'TORBA-EKO','Torba bawełniana z logo','Gadżety','Bawełna 180 g/m².',14,500]
+    ].map(([id,sku,name,cat,desc,price,stock]) => ({id,sku,name,cat,desc,price,stock})),
+    reps:[
+      {id:1,name:'Piotr Kowalski',region:'Północ',mgr:'m1',budget:0},
+      {id:2,name:'Kasia Wiśniewska',region:'Północ',mgr:'m1',budget:0},
+      {id:3,name:'Jan Zieliński',region:'Północ',mgr:'m1',budget:0},
+      {id:4,name:'Magda Lewandowska',region:'Południe',mgr:'m2',budget:0}
+    ],
+    orders:[], hist:[]
+  };
+  S = s;
+  s.reps.forEach(r => allocate(r.id, 5000, 'Budżet Q1', 'a'));
+  const o1 = place(1, {1:5, 4:50}, 'Konferencja kardiologiczna w Gdańsku'); decide(o1, true, '', 'm1'); ship(o1);
+  const o2 = place(1, {6:2}, 'Stoisko na sympozjum'); decide(o2, true, 'OK', 'm1');
+  place(2, {3:40, 5:40}, 'Wizyty w przychodniach');
+  const o4 = place(4, {7:3}, ''); decide(o4, false, 'Za drogo – wystarczy jedna lada na region', 'm2');
+  const o5 = place(4, {8:4, 9:60}, 'Szkolenie dla lekarzy POZ'); decide(o5, true, '', 'm2'); ship(o5);
+  s.clock = null;
+  return s;
+}
+
+const now = () => S.clock ? (S.clock += 37 * 6e4) : Date.now();
+const prod = id => S.products.find(p => p.id === +id);
+const rep = id => S.reps.find(r => r.id === +id);
+const order = id => S.orders.find(o => o.id === +id);
+
+function log(r, type, amount, oid, by, note) {
+  r.budget = round(r.budget + amount);
+  S.hist.unshift({rep:r.id, type, amount, bal:r.budget, order:oid, by, note, at:now()});
+}
+function allocate(rid, amount, note, by) {
+  const r = rep(rid);
+  if (!amount) throw 'Kwota musi być różna od zera';
+  if (r.budget + amount < 0) throw 'Budżet po korekcie byłby ujemny';
+  log(r, 'Przydział budżetu', amount, null, by, note);
+}
+function place(rid, items, comment) {
+  const r = rep(rid), ids = Object.keys(items);
+  if (!ids.length) throw 'Koszyk jest pusty';
+  const lines = ids.map(id => {
+    const p = prod(id), q = items[id];
+    if (q <= 0) throw 'Ilość musi być większa od zera';
+    if (p.stock < q) throw `Brak wystarczającej ilości: ${p.name} (dostępne: ${p.stock})`;
+    return {pid:p.id, name:p.name, price:p.price, qty:q};
+  });
+  const total = round(lines.reduce((a, l) => a + l.price * l.qty, 0));
+  if (r.budget < total) throw `Niewystarczający budżet: ${zl(total)}, dostępne ${zl(r.budget)}`;
+  lines.forEach(l => prod(l.pid).stock -= l.qty);
+  const id = ++S.seq, o = {id, no:'ZAM-' + new Date().getFullYear() + '-' + String(id).padStart(5,'0'),
+    rep:rid, lines, total, status:'SUBMITTED', comment, created:now()};
+  S.orders.unshift(o);
+  log(r, 'Zamówienie', -total, id, rid);
+  return id;
+}
+function release(o, by) {
+  o.lines.forEach(l => prod(l.pid).stock += l.qty);
+  log(rep(o.rep), 'Zwrot', o.total, o.id, by);
+}
+function decide(id, ok, note, by) {
+  const o = order(id);
+  if (o.status !== 'SUBMITTED') throw 'Zamówienie już rozpatrzone';
+  if (!ok && !note.trim()) throw 'Podaj powód odrzucenia';
+  Object.assign(o, {status: ok ? 'APPROVED' : 'REJECTED', by, note: note.trim(), decided: now()});
+  if (!ok) release(o, by);
+}
+function cancel(id) {
+  const o = order(id);
+  if (o.status !== 'SUBMITTED') throw 'Można anulować tylko oczekujące zamówienie';
+  Object.assign(o, {status:'CANCELLED', by:o.rep, note:'Anulowane przez zamawiającego', decided: now()});
+  release(o, o.rep);
+}
+function ship(id) {
+  const o = order(id);
+  if (o.status !== 'APPROVED') throw 'Najpierw akceptacja kierownika';
+  o.status = 'SHIPPED'; o.shipped = now();
+}
+
+const who = by => typeof by === 'number' ? rep(by).name : PEOPLE[by] || '';
+const team = () => S.role === 'ADMIN' ? S.orders : S.orders.filter(o => rep(o.rep).mgr === ME.MANAGER);
+const cartCount = () => Object.values(S.cart).reduce((a, b) => a + b, 0);
+const badge = s => `<span class="badge b-${s}">${ST[s]}</span>`;
+
+let tt;
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : '');
+  clearTimeout(tt); tt = setTimeout(() => t.className = '', 2600);
+}
+function act(fn, msg) {
+  try { fn(); if (msg) toast(msg); render(); } catch (e) { toast(typeof e === 'string' ? e : 'Błąd', true); }
+}
+
+function vCatalog() {
+  const cats = [...new Set(S.products.map(p => p.cat))];
+  const q = S.q.toLowerCase();
+  const list = S.products.filter(p => (!S.cat || p.cat === S.cat) && (!q || (p.name + p.sku).toLowerCase().includes(q)));
+  return `<h1>Katalog materiałów</h1>
+  <input class="search" id="q" type="search" placeholder="Szukaj po nazwie lub SKU" value="${esc(S.q)}" aria-label="Szukaj">
+  <div class="cats">${['', ...cats].map(c => `<button data-cat="${esc(c)}" aria-pressed="${S.cat === c}">${esc(c || 'Wszystko')}</button>`).join('')}</div>
+  <div class="plist">${list.map(p => {
+    const inCart = S.cart[p.id] || 0, [col, ic] = CAT[p.cat];
+    return `<article class="card prod">
+      <div class="ico" style="background:${col}">${svg(ic)}</div>
+      <div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+        <div class="row"><span class="price">${zl(p.price)}</span><span class="stock ${p.stock < 20 ? 'low' : ''}">${p.stock} szt.</span></div>
+        <div class="row" style="margin-top:8px">${inCart
+          ? `<div class="step"><button data-dec="${p.id}" aria-label="Mniej">−</button><span>${inCart}</span><button data-inc="${p.id}" aria-label="Więcej">+</button></div><span class="sm mut">w koszyku</span>`
+          : `<button class="btn" data-inc="${p.id}" ${p.stock ? '' : 'disabled'}>${p.stock ? 'Do koszyka' : 'Brak'}</button>`}</div>
+      </div></article>`;
+  }).join('') || '<p class="mut">Brak produktów.</p>'}</div>`;
+}
+
+function vCart() {
+  const r = rep(ME.REP), ids = Object.keys(S.cart);
+  if (!ids.length) return `<h1>Koszyk</h1><div class="card empty"><p>Koszyk jest pusty.</p><button class="btn" data-tab="catalog">Przejdź do katalogu</button></div>`;
+  const total = round(ids.reduce((a, id) => a + prod(id).price * S.cart[id], 0)), after = round(r.budget - total);
+  return `<h1>Koszyk</h1>
+  <div class="card">${ids.map(id => { const p = prod(id); return `<div class="line">
+    <div><b class="sm">${esc(p.name)}</b><div class="sm mut">${zl(p.price)} / szt.</div></div>
+    <div style="text-align:right"><b>${zl(p.price * S.cart[id])}</b></div>
+    <div class="step" style="width:max-content"><button data-dec="${id}" aria-label="Mniej">−</button><span>${S.cart[id]}</span><button data-inc="${id}" aria-label="Więcej">+</button></div>
+    <button class="btn ghost" data-rm="${id}" style="min-height:40px">Usuń</button></div>`; }).join('')}</div>
+  <div class="card sum">
+    <div class="row"><span>Razem</span><span class="big">${zl(total)}</span></div>
+    <div class="row"><span class="mut">Dostępny budżet</span><span>${zl(r.budget)}</span></div>
+    <div class="row"><span class="mut">Po zamówieniu</span><span class="${after < 0 ? 'badc' : 'okc'}">${zl(after)}</span></div>
+    ${after < 0 ? '<p class="badc sm" style="margin:0">Wartość koszyka przekracza budżet.</p>' : ''}
+    <label class="sm mut" for="comment">Cel / komentarz dla kierownika</label>
+    <textarea id="comment" rows="2" maxlength="300" placeholder="np. Kongres kardiologiczny, Sopot"></textarea>
+    <button class="btn full" id="checkout" ${after < 0 ? 'disabled' : ''}>Złóż zamówienie</button>
+  </div>`;
+}
+
+function ordCard(o, extra = '') {
+  const r = rep(o.rep);
+  return `<div class="card ord">
+    <div class="row"><b>${o.no}</b>${badge(o.status)}</div>
+    <div class="row sm"><span>${esc(r.name)} <span class="mut">· ${r.region} · ${dt(o.created)}</span></span><b>${zl(o.total)}</b></div>
+    ${o.comment ? `<div class="sm">„${esc(o.comment)}”</div>` : ''}
+    <ul>${o.lines.map(l => `<li>${l.qty} × ${esc(l.name)}</li>`).join('')}</ul>
+    ${o.note ? `<div class="sm mut">${esc(who(o.by))}: ${esc(o.note)}</div>` : ''}
+    ${extra}</div>`;
+}
+
+function vOrders() {
+  const r = rep(ME.REP), mine = S.orders.filter(o => o.rep === r.id), h = S.hist.filter(x => x.rep === r.id);
+  return `<h1>Moje zamówienia</h1>
+  ${mine.length ? mine.map(o => ordCard(o, o.status === 'SUBMITTED' ? `<div class="acts"><button class="btn ghost" data-cancel="${o.id}">Anuluj zamówienie</button></div>` : '')).join('') : '<p class="mut">Brak zamówień.</p>'}
+  <h2>Historia budżetu</h2>
+  <div class="card">${h.map(x => `<div class="line">
+    <div class="sm"><b>${x.type}</b> ${x.order ? '· ' + order(x.order).no : ''}<div class="mut">${dt(x.at)}${x.note ? ' · ' + esc(x.note) : ''}</div></div>
+    <div style="text-align:right"><b class="${x.amount < 0 ? 'badc' : 'okc'}">${x.amount > 0 ? '+' : ''}${zl(x.amount)}</b><div class="sm mut">saldo ${zl(x.bal)}</div></div></div>`).join('')}</div>`;
+}
+
+function vApprovals() {
+  const all = team(), pend = all.filter(o => o.status === 'SUBMITTED'), done = all.filter(o => o.status !== 'SUBMITTED');
+  return `<h1>Do akceptacji (${pend.length})</h1>
+  ${pend.length ? pend.map(o => ordCard(o, `<div class="sm mut">Pozostały budżet: ${zl(rep(o.rep).budget)}</div>
+    <div class="acts"><button class="btn" data-ok="${o.id}">Akceptuj</button>
+    <input class="in" id="why${o.id}" placeholder="Powód odrzucenia" aria-label="Powód odrzucenia"><button class="btn red" data-no="${o.id}">Odrzuć</button></div>`)).join('')
+    : `<div class="card empty"><p>Wszystko rozpatrzone.</p><p class="sm mut">Przełącz rolę na Przedstawiciela i złóż nowe zamówienie.</p></div>`}
+  <h2>Ostatnie decyzje</h2>${done.map(o => ordCard(o)).join('') || '<p class="mut">Brak.</p>'}`;
+}
+
+function vShip() {
+  const to = S.orders.filter(o => o.status === 'APPROVED').reverse(), done = S.orders.filter(o => o.status === 'SHIPPED').sort((a, b) => b.shipped - a.shipped);
+  return `<h1>Do wysyłki (${to.length})</h1>
+  ${to.length ? to.map(o => ordCard(o, `<button class="btn full" data-ship="${o.id}">Oznacz jako wysłane</button>`)).join('')
+    : `<div class="card empty"><p>Brak zamówień do wysłania.</p><p class="sm mut">Zaakceptuj coś jako Kierownik.</p></div>`}
+  <h2>Ostatnio wysłane</h2>
+  <div class="card">${done.map(o => `<div class="line"><div class="sm"><b>${o.no}</b><div class="mut">${esc(rep(o.rep).name)}</div></div><div class="sm mut">${dt(o.shipped)}</div></div>`).join('') || '<p class="mut" style="padding:12px">Brak.</p>'}</div>`;
+}
+
+function vReport() {
+  const orders = team(), charged = orders.filter(o => !['REJECTED','CANCELLED'].includes(o.status));
+  const reps = S.role === 'ADMIN' ? S.reps : S.reps.filter(r => r.mgr === ME.MANAGER);
+  const spent = round(charged.reduce((a, o) => a + o.total, 0));
+  const pend = orders.filter(o => o.status === 'SUBMITTED');
+  const rows = reps.map(r => { const s = round(charged.filter(o => o.rep === r.id).reduce((a, o) => a + o.total, 0)); return {r, s, pct: Math.round(100 * s / (s + r.budget || 1))}; }).sort((a, b) => b.s - a.s);
+  const prodMap = {};
+  charged.forEach(o => o.lines.forEach(l => { const m = prodMap[l.name] ||= {q:0, v:0}; m.q += l.qty; m.v += l.price * l.qty; }));
+  const top = Object.entries(prodMap).sort((a, b) => b[1].v - a[1].v).slice(0, 6), maxV = top[0]?.[1].v || 1;
+  const reg = {}; charged.forEach(o => reg[rep(o.rep).region] = (reg[rep(o.rep).region] || 0) + o.total);
+  return `<h1>${S.role === 'ADMIN' ? 'Wydatki firmy' : 'Wydatki zespołu Północ'}</h1>
+  <div class="kpis">
+    <div class="card kpi hero"><small>Wydano</small><b>${zl(spent)}</b></div>
+    <div class="card kpi"><small>Pozostały budżet</small><b>${zl(reps.reduce((a, r) => a + r.budget, 0))}</b></div>
+    <div class="card kpi"><small>Czeka na akceptację</small><b>${pend.length} zam.</b><small>${zl(pend.reduce((a, o) => a + o.total, 0))}</small></div>
+    <div class="card kpi"><small>Zamówień łącznie</small><b>${orders.length}</b></div>
+  </div>
+  <h2>Wykorzystanie budżetu</h2>
+  <div class="card bars">${rows.map(x => `<div class="bar"><span class="sm"><b>${esc(x.r.name)}</b> <span class="mut">· ${x.r.region}</span></span><span class="sm">${zl(x.s)} <span class="mut">(${x.pct}%)</span></span><div class="track"><i style="width:${x.pct}%"></i></div></div>`).join('')}</div>
+  <h2>Najczęściej zamawiane</h2>
+  <div class="card bars">${top.map(([n, m]) => `<div class="bar"><span class="sm">${esc(n)} <span class="mut">× ${m.q}</span></span><span class="sm"><b>${zl(m.v)}</b></span><div class="track"><i style="width:${Math.round(100 * m.v / maxV)}%"></i></div></div>`).join('')}</div>
+  ${S.role === 'ADMIN' ? `<h2>Wg regionu</h2><div class="card bars">${Object.entries(reg).map(([k, v]) => `<div class="bar"><span class="sm">${k}</span><span class="sm"><b>${zl(v)}</b> <span class="mut">${Math.round(100 * v / (spent || 1))}%</span></span><div class="track"><i style="width:${Math.round(100 * v / (spent || 1))}%"></i></div></div>`).join('')}</div>` : ''}`;
+}
+
+function vBudgets() {
+  return `<h1>Budżety przedstawicieli</h1>
+  <div class="card">${S.reps.map(r => `<div class="line">
+    <div class="sm"><b>${esc(r.name)}</b><div class="mut">${r.region} · ${PEOPLE[r.mgr]}</div></div>
+    <div class="big" style="font-size:18px;text-align:right">${zl(r.budget)}</div>
+    <div class="acts" style="grid-column:1/-1"><button class="btn ghost" data-alloc="${r.id}" data-amt="500">+500 zł</button><button class="btn ghost" data-alloc="${r.id}" data-amt="-500">−500 zł</button><button class="btn ghost" data-hist="${r.id}">Historia</button></div>
+  </div>`).join('')}</div>`;
+}
+
+function render() {
+  const role = S.role;
+  if (!TABS[role].some(t => t[0] === S.tab)) S.tab = TABS[role][0][0];
+  $('#role').value = role;
+  const name = role === 'REP' ? rep(ME.REP).name : PEOPLE[ME[role]];
+  $('#sub').innerHTML = `<span>${esc(name)} · Pharma Demo sp. z o.o.</span>` + (role === 'REP' ? `<span class="chip">Budżet: ${zl(rep(ME.REP).budget)}</span>` : '');
+  $('#tabs').innerHTML = TABS[role].map(([id, label, ic]) => {
+    const n = id === 'cart' ? cartCount() : id === 'approvals' ? team().filter(o => o.status === 'SUBMITTED').length : id === 'ship' ? S.orders.filter(o => o.status === 'APPROVED').length : 0;
+    return `<button data-tab="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${svg(ICONS[ic])}${label}${n ? `<span class="dot">${n}</span>` : ''}</button>`;
+  }).join('');
+  const V = {catalog:vCatalog, cart:vCart, orders:vOrders, approvals:vApprovals, ship:vShip, report:vReport, budgets:vBudgets};
+  $('#view').innerHTML = V[S.tab]() + `<p class="note">Symulacja w przeglądarce na przykładowych danych – nic nie jest zapisywane na serwerze. <button class="btn ghost" id="reset" style="min-height:36px;font-size:13px">Zacznij od nowa</button></p>`;
+}
+
+function histDialog(rid) {
+  const r = rep(rid), h = S.hist.filter(x => x.rep === r.id);
+  $('#dlgBody').innerHTML = `<div class="row"><b style="font-size:18px">${esc(r.name)}</b><button class="btn ghost" id="close">Zamknij</button></div>
+  <div class="sm mut">Saldo: <b>${zl(r.budget)}</b></div>
+  <div class="card" style="max-height:60vh;overflow:auto">${h.map(x => `<div class="line"><div class="sm"><b>${x.type}</b> ${x.order ? '· ' + order(x.order).no : ''}<div class="mut">${dt(x.at)} · ${esc(who(x.by))}${x.note ? ' · ' + esc(x.note) : ''}</div></div><div class="sm" style="text-align:right"><b class="${x.amount < 0 ? 'badc' : 'okc'}">${x.amount > 0 ? '+' : ''}${zl(x.amount)}</b><div class="mut">${zl(x.bal)}</div></div></div>`).join('')}</div>`;
+  $('#dlg').showModal();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (b.id === 'close') return $('#dlg').close();
+  if (b.id === 'reset') { const role = S.role; fresh(); S.role = role; render(); return toast('Przywrócono dane demo'); }
+  if (d.tab) { S.tab = d.tab; render(); return scrollTo(0, 0); }
+  if ('cat' in d) { S.cat = d.cat; return render(); }
+  if (d.inc) { const p = prod(d.inc), n = (S.cart[p.id] || 0) + 1; if (n > p.stock) return toast('Brak więcej sztuk na magazynie', true); S.cart[p.id] = n; return render(); }
+  if (d.dec) { const n = (S.cart[d.dec] || 0) - 1; if (n > 0) S.cart[d.dec] = n; else delete S.cart[d.dec]; return render(); }
+  if (d.rm) { delete S.cart[d.rm]; return render(); }
+  if (b.id === 'checkout') return act(() => { const id = place(ME.REP, S.cart, $('#comment').value.trim()); S.cart = {}; S.tab = 'orders'; toast(`Złożono ${order(id).no} – czeka na kierownika`); });
+  if (d.cancel) return act(() => cancel(d.cancel), 'Anulowano – budżet i towar wróciły');
+  if (d.ok) return act(() => decide(d.ok, true, '', ME[S.role]), 'Zaakceptowano – trafia do magazynu');
+  if (d.no) return act(() => decide(d.no, false, $('#why' + d.no).value, ME[S.role]), 'Odrzucono – budżet i towar wróciły');
+  if (d.ship) return act(() => ship(d.ship), 'Oznaczono jako wysłane');
+  if (d.alloc) return act(() => allocate(d.alloc, +d.amt, +d.amt > 0 ? 'Dodatkowy budżet' : 'Korekta', 'a'), 'Zmieniono budżet');
+  if (d.hist) return histDialog(d.hist);
+});
+$('#role').addEventListener('change', e => { S.role = e.target.value; S.tab = TABS[S.role][0][0]; render(); scrollTo(0, 0); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
+});
+
+const start = d => { if (d && d.products) S = d; else fresh(); render(); };
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
