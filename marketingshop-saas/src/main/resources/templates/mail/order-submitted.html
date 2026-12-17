@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head><meta charset="UTF-8"><title th:text="${order.number}">Zamówienie</title></head>
+<body style="margin:0;padding:0;background:#f3f5f9;font-family:Arial,Helvetica,sans-serif;color:#151b2b">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f9;padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e6ee">
+    <tr><td style="background:#121829;padding:16px 24px;color:#ffffff;font-size:17px;font-weight:bold">
+        <span style="display:inline-block;background:#2f5bea;border-radius:6px;width:26px;height:26px;line-height:26px;text-align:center;margin-right:8px">M</span>MarketingShop
+    </td></tr>
+    <tr><td style="padding:24px">
+        <p style="margin:0 0 6px;font-size:15px">Dzień dobry <span th:text="${recipient.fullName}">Marek</span>,</p>
+        <h1 style="margin:0 0 16px;font-size:22px;line-height:1.25">
+            <span th:text="${order.requester.fullName}">Kasia</span> czeka na akceptację zamówienia
+        </h1>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-bottom:16px">
+            <tr><td style="color:#667089;padding:3px 0;width:140px">Numer</td><td style="padding:3px 0;font-weight:bold" th:text="${order.number}"></td></tr>
+            <tr><td style="color:#667089;padding:3px 0">Region</td><td style="padding:3px 0" th:text="${order.requester.region}"></td></tr>
+            <tr><td style="color:#667089;padding:3px 0">Złożone</td><td style="padding:3px 0" th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></td></tr>
+            <tr th:if="${order.comment}"><td style="color:#667089;padding:3px 0">Cel</td><td style="padding:3px 0" th:text="${order.comment}"></td></tr>
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-top:1px solid #e2e6ee">
+            <tr th:each="l : ${order.lines}">
+                <td style="padding:8px 0;border-bottom:1px solid #e2e6ee" th:text="${l.quantity} + ' × ' + ${l.productName}"></td>
+                <td style="padding:8px 0;border-bottom:1px solid #e2e6ee;text-align:right;white-space:nowrap"
+                    th:text="${#numbers.formatDecimal(l.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+            </tr>
+            <tr>
+                <td style="padding:10px 0;font-weight:bold">Razem</td>
+                <td style="padding:10px 0;text-align:right;font-weight:bold;font-size:18px;white-space:nowrap"
+                    th:text="${#numbers.formatDecimal(order.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+            </tr>
+        </table>
+        <p style="margin:4px 0 20px;font-size:13px;color:#667089"
+           th:text="'Budżet zamawiającego po tym zamówieniu: ' + ${#numbers.formatDecimal(order.requester.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></p>
+        <a th:href="${link}" style="display:inline-block;background:#2f5bea;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px">Otwórz i zdecyduj</a>
+        <p style="margin:16px 0 0;font-size:13px;color:#667089">
+            Wszystkie oczekujące zamówienia: <a th:href="${approvalsLink}" th:text="${approvalsLink}" style="color:#2f5bea"></a>
+        </p>
+    </td></tr>
+    <tr><td style="padding:14px 24px;background:#fafbfc;font-size:12px;color:#667089;border-top:1px solid #e2e6ee">
+        Wiadomość automatyczna z systemu MarketingShop (<span th:text="${order.company.name}"></span>). Nie odpowiadaj na nią.
+    </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

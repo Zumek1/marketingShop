@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Powiadomienia e-mail')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Powiadomienia e-mail</h1>
+        <span class="badge" th:classappend="${smtp} ? 'badge-ok' : 'badge-muted'"
+              th:text="${smtp} ? 'SMTP skonfigurowany' : 'SMTP nieskonfigurowany – tylko dziennik'"></span>
+    </div>
+    <p class="muted small" th:if="${redirectTo}" th:text="'Tryb testowy: wszystkie wiadomości trafiają na ' + ${redirectTo}"></p>
+    <p class="muted" th:if="${emails.isEmpty()}">Brak wysłanych powiadomień. Złóż zamówienie jako przedstawiciel, a kierownik dostanie e-mail.</p>
+    <table class="table card" th:unless="${emails.isEmpty()}">
+        <thead><tr><th>Data</th><th>Odbiorca</th><th>Temat</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="e : ${emails}">
+            <td th:text="${#temporals.format(e.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td><code th:text="${e.recipient}"></code><br><small class="muted" th:if="${e.deliveredTo}" th:text="'→ ' + ${e.deliveredTo}"></small></td>
+            <td th:text="${e.subject}"></td>
+            <td><span class="badge" th:classappend="'badge-' + ${e.status.css}" th:text="${e.status.label}" th:title="${e.error}"></span></td>
+            <td class="num"><a class="btn btn-ghost btn-sm" th:href="@{/admin/emails/{id}(id=${e.id})}">Podgląd</a></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

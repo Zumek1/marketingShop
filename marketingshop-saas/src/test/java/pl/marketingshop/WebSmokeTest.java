@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Sprawdza, że każda rola widzi swoje ekrany (na danych demo) i nie ma dostępu do cudzych. */
-@SpringBootTest(properties = "app.demo-data=true")
+@SpringBootTest(properties = {"app.demo-data=true", "spring.datasource.url=jdbc:h2:mem:web;DB_CLOSE_DELAY=-1"})
 @AutoConfigureMockMvc
 class WebSmokeTest {
 

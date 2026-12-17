@@ -1,5 +1,6 @@
 package pl.marketingshop.order;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.marketingshop.budget.BudgetService;
@@ -32,13 +33,15 @@ public class OrderService {
     private final ProductRepository products;
     private final AppUserRepository users;
     private final BudgetService budgetService;
+    private final ApplicationEventPublisher events;
 
     public OrderService(PurchaseOrderRepository orders, ProductRepository products,
-                        AppUserRepository users, BudgetService budgetService) {
+                        AppUserRepository users, BudgetService budgetService, ApplicationEventPublisher events) {
         this.orders = orders;
         this.products = products;
         this.users = users;
         this.budgetService = budgetService;
+        this.events = events;
     }
 
     /**
@@ -82,6 +85,7 @@ public class OrderService {
         orders.save(order);
         order.assignNumber();
         budgetService.charge(requester, order);
+        events.publishEvent(new OrderSubmittedEvent(order.getId()));
         return order;
     }
 

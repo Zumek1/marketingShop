@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head(${email.subject})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div class="page-head">
+        <h1>Podgląd e-maila</h1>
+        <a class="btn btn-ghost" th:href="@{/admin/emails}">← Powiadomienia</a>
+    </div>
+    <div class="card details">
+        <dl>
+            <dt>Do</dt><dd th:text="${email.recipient}"></dd>
+            <th:block th:if="${email.deliveredTo}"><dt>Dostarczono na</dt><dd th:text="${email.deliveredTo}"></dd></th:block>
+            <dt>Temat</dt><dd th:text="${email.subject}"></dd>
+            <dt>Status</dt><dd><span class="badge" th:classappend="'badge-' + ${email.status.css}" th:text="${email.status.label}"></span>
+                <small class="text-danger" th:if="${email.error}" th:text="${email.error}"></small></dd>
+        </dl>
+    </div>
+    <iframe class="card mail-preview" sandbox="" th:attr="srcdoc=${email.body}" title="Treść wiadomości"></iframe>
+</main>
+</body>
+</html>

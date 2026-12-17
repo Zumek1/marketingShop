@@ -1,5 +1,7 @@
 package pl.marketingshop.web;
 
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -11,6 +13,8 @@ import pl.marketingshop.budget.BudgetService;
 import pl.marketingshop.budget.BudgetTransactionRepository;
 import pl.marketingshop.catalog.Product;
 import pl.marketingshop.catalog.ProductRepository;
+import pl.marketingshop.notification.EmailLogRepository;
+import pl.marketingshop.notification.MailProperties;
 import pl.marketingshop.order.OrderException;
 import pl.marketingshop.tenant.CompanyRepository;
 import pl.marketingshop.user.AppUser;
@@ -31,10 +35,17 @@ public class AdminController {
     private final BudgetService budgetService;
     private final BudgetTransactionRepository budgetTransactions;
     private final PasswordEncoder passwordEncoder;
+    private final EmailLogRepository emailLogs;
+    private final ObjectProvider<JavaMailSender> mailSender;
+    private final MailProperties mailProperties;
 
     public AdminController(ProductRepository products, AppUserRepository users, CompanyRepository companies,
                            BudgetService budgetService, BudgetTransactionRepository budgetTransactions,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder, EmailLogRepository emailLogs,
+                           ObjectProvider<JavaMailSender> mailSender, MailProperties mailProperties) {
+        this.emailLogs = emailLogs;
+        this.mailSender = mailSender;
+        this.mailProperties = mailProperties;
         this.products = products;
         this.users = users;
         this.companies = companies;
@@ -138,5 +149,21 @@ public class AdminController {
             ra.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/admin/users/" + id;
+    }
+
+    // ---------- Powiadomienia e-mail ----------
+
+    @GetMapping("/emails")
+    public String emails(@AuthenticationPrincipal CurrentUser me, Model model) {
+        model.addAttribute("emails", emailLogs.findTop100ByCompanyIdOrderByCreatedAtDescIdDesc(me.getCompanyId()));
+        model.addAttribute("smtp", mailSender.getIfAvailable() != null);
+        model.addAttribute("redirectTo", mailProperties.redirectTo());
+        return "admin/emails";
+    }
+
+    @GetMapping("/emails/{id}")
+    public String email(@AuthenticationPrincipal CurrentUser me, @PathVariable Long id, Model model) {
+        model.addAttribute("email", emailLogs.findByIdAndCompanyId(id, me.getCompanyId()).orElseThrow());
+        return "admin/email";
     }
 }
