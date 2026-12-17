@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Logowanie')}"></head>
+<body class="login-page">
+<main class="login-card">
+    <div class="brand big"><span class="brand-mark">M</span> MarketingShop</div>
+    <p class="muted">Zamawianie materiałów marketingowych z kontrolą budżetu</p>
+    <div class="alert alert-danger" th:if="${param.error}">Nieprawidłowy e-mail lub hasło.</div>
+    <div class="alert alert-ok" th:if="${param.logout}">Wylogowano.</div>
+    <form th:action="@{/login}" method="post" class="stack">
+        <label>E-mail <input type="email" name="username" required autofocus></label>
+        <label>Hasło <input type="password" name="password" required></label>
+        <button class="btn btn-primary">Zaloguj</button>
+    </form>
+    <details class="demo-accounts">
+        <summary>Konta demo (hasło: <code>demo1234</code>)</summary>
+        <table class="table compact">
+            <tr><td>Przedstawiciel</td><td><code>pm1@pharma.demo</code></td></tr>
+            <tr><td>Kierownik</td><td><code>kierownik.polnoc@pharma.demo</code></td></tr>
+            <tr><td>Magazyn</td><td><code>magazyn@pharma.demo</code></td></tr>
+            <tr><td>Administrator</td><td><code>admin@pharma.demo</code></td></tr>
+            <tr><td>Inna firma</td><td><code>admin@napoje.demo</code></td></tr>
+        </table>
+    </details>
+</main>
+</body>
+</html>

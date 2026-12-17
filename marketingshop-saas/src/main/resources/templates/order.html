@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pl">
+<head th:replace="~{fragments/layout :: head(${order.number})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Zamówienie <span th:text="${order.number}"></span></h1>
+        <span th:replace="~{fragments/layout :: status(${order.status})}"></span>
+    </div>
+
+    <div class="card details">
+        <dl>
+            <dt>Zamawiający</dt><dd th:text="${order.requester.fullName} + ' (' + ${order.requester.region} + ')'"></dd>
+            <dt>Złożone</dt><dd th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></dd>
+            <dt>Cel / komentarz</dt><dd th:text="${order.comment ?: '—'}"></dd>
+            <th:block th:if="${order.decidedBy != null}">
+                <dt>Decyzja</dt>
+                <dd><span th:text="${order.decidedBy.fullName} + ', ' + ${#temporals.format(order.decidedAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    <em th:if="${order.decisionNote}" th:text="' – „' + ${order.decisionNote} + '”'"></em></dd>
+            </th:block>
+            <th:block th:if="${order.shippedAt != null}">
+                <dt>Wysłane</dt><dd th:text="${#temporals.format(order.shippedAt, 'dd.MM.yyyy HH:mm')}"></dd>
+            </th:block>
+        </dl>
+    </div>
+
+    <table class="table card">
+        <thead><tr><th>Produkt</th><th class="num">Cena</th><th class="num">Ilość</th><th class="num">Wartość</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${order.lines}">
+            <td th:text="${l.productName}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(l.unitPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+            <td class="num" th:text="${l.quantity}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(l.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+        </tr>
+        </tbody>
+        <tfoot><tr><th colspan="3">Razem</th><th class="num" th:text="${#numbers.formatDecimal(order.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></th></tr></tfoot>
+    </table>
+
+    <div class="actions" th:if="${order.status.name() == 'SUBMITTED'}">
+        <form sec:authorize="hasRole('REP')" th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post"
+              onsubmit="return confirm('Anulować zamówienie? Budżet zostanie zwrócony.')">
+            <button class="btn btn-ghost">Anuluj zamówienie</button>
+        </form>
+        <th:block sec:authorize="hasAnyRole('MANAGER','ADMIN')">
+            <form th:action="@{/orders/{id}/approve(id=${order.id})}" method="post"><button class="btn btn-primary">Akceptuj</button></form>
+            <form th:action="@{/orders/{id}/reject(id=${order.id})}" method="post" class="inline-form">
+                <input name="note" placeholder="Powód odrzucenia" required>
+                <button class="btn btn-danger">Odrzuć</button>
+            </form>
+        </th:block>
+    </div>
+</main>
+</body>
+</html>

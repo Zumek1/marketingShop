@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Magazyn')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Do wysyłki <span class="pill" th:text="${toShip.size()}"></span></h1>
+    <p class="muted" th:if="${toShip.isEmpty()}">Brak zaakceptowanych zamówień do wysłania.</p>
+    <div class="stack">
+        <article class="card approval" th:each="o : ${toShip}">
+            <div class="approval-head">
+                <div>
+                    <a th:href="@{/orders/{id}(id=${o.id})}"><strong th:text="${o.number}"></strong></a>
+                    · <span th:text="${o.requester.fullName}"></span>
+                    <small class="muted" th:text="'(' + ${o.requester.region} + ')'"></small>
+                </div>
+                <form th:action="@{/orders/{id}/ship(id=${o.id})}" method="post"><button class="btn btn-primary">Oznacz jako wysłane</button></form>
+            </div>
+            <ul class="lines">
+                <li th:each="l : ${o.lines}"><strong th:text="${l.quantity} + ' ×'"></strong> <span th:text="${l.productName}"></span></li>
+            </ul>
+        </article>
+    </div>
+
+    <h2>Ostatnio wysłane</h2>
+    <table class="table card">
+        <thead><tr><th>Numer</th><th>Odbiorca</th><th>Wysłano</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${shipped}">
+            <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.number}"></a></td>
+            <td th:text="${o.requester.fullName}"></td>
+            <td th:text="${#temporals.format(o.shippedAt, 'dd.MM.yyyy HH:mm')}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

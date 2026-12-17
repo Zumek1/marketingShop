@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Produkt')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1 th:text="${product == null} ? 'Nowy produkt' : 'Edycja: ' + ${product.name}"></h1>
+    <form class="card stack" th:action="@{/admin/products}" method="post">
+        <input type="hidden" name="id" th:value="${product?.id}">
+        <div class="row">
+            <label>SKU <input name="sku" required th:value="${product?.sku}"></label>
+            <label>Kategoria <input name="category" th:value="${product?.category}"></label>
+        </div>
+        <label>Nazwa <input name="name" required th:value="${product?.name}"></label>
+        <label>Opis <textarea name="description" rows="3" th:text="${product?.description}"></textarea></label>
+        <div class="row">
+            <label>Cena (zł) <input name="price" type="number" step="0.01" min="0" required th:value="${product?.price}"></label>
+            <label>Stan magazynowy <input name="stock" type="number" min="0" required th:value="${product?.stock} ?: 0"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="active" value="true" th:checked="${product == null or product.active}"> Widoczny w katalogu</label>
+        <div class="actions">
+            <button class="btn btn-primary">Zapisz</button>
+            <a class="btn btn-ghost" th:href="@{/admin/products}">Anuluj</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

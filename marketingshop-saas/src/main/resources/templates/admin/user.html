@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head(${user.fullName})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1 th:text="${user.fullName}"></h1>
+        <a class="btn btn-ghost" th:href="@{/admin/users}">← Użytkownicy</a>
+    </div>
+    <section class="kpis">
+        <div class="card kpi"><small>Aktualny budżet</small><strong th:text="${#numbers.formatDecimal(user.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></strong></div>
+        <div class="card kpi"><small>Region</small><strong th:text="${user.region}"></strong></div>
+        <div class="card kpi"><small>Przełożony</small><strong th:text="${user.manager?.fullName}"></strong></div>
+    </section>
+
+    <form class="card stack" th:action="@{/admin/users/{id}/budget(id=${user.id})}" method="post">
+        <h3>Korekta budżetu</h3>
+        <div class="row">
+            <label>Kwota (zł, ujemna zmniejsza) <input name="amount" type="number" step="0.01" required></label>
+            <label>Opis <input name="note" placeholder="np. Budżet Q2"></label>
+        </div>
+        <div class="actions"><button class="btn btn-primary">Zapisz korektę</button></div>
+    </form>
+
+    <h2>Historia budżetu</h2>
+    <table class="table card">
+        <thead><tr><th>Data</th><th>Operacja</th><th>Zamówienie</th><th>Wykonał</th><th class="num">Kwota</th><th class="num">Saldo po</th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${history}">
+            <td th:text="${#temporals.format(t.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td><span th:text="${t.type.label}"></span> <small class="muted" th:text="${t.note}"></small></td>
+            <td><a th:if="${t.order != null}" th:href="@{/orders/{id}(id=${t.order.id})}" th:text="${t.order.number}"></a></td>
+            <td th:text="${t.createdBy?.fullName}"></td>
+            <td class="num" th:classappend="${t.amount.signum() < 0} ? 'text-danger' : 'text-ok'"
+                th:text="${#numbers.formatDecimal(t.amount, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(t.balanceAfter, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

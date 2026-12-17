@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Koszyk')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Koszyk</h1>
+
+    <div class="card empty" th:if="${lines.isEmpty()}">
+        <p>Koszyk jest pusty.</p>
+        <a class="btn btn-primary" th:href="@{/catalog}">Przejdź do katalogu</a>
+    </div>
+
+    <div th:unless="${lines.isEmpty()}">
+        <table class="table card">
+            <thead><tr><th>Produkt</th><th class="num">Cena</th><th class="num">Ilość</th><th class="num">Wartość</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${lines}">
+                <td><strong th:text="${l.product.name}"></strong><br><small class="muted" th:text="${l.product.sku}"></small></td>
+                <td class="num" th:text="${#numbers.formatDecimal(l.product.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+                <td class="num">
+                    <form th:action="@{/cart/update}" method="post" class="inline">
+                        <input type="hidden" name="productId" th:value="${l.product.id}">
+                        <input type="number" name="quantity" th:value="${l.quantity}" min="0" th:max="${l.product.stock}" class="qty" onchange="this.form.submit()">
+                    </form>
+                </td>
+                <td class="num" th:text="${#numbers.formatDecimal(l.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+                <td class="num">
+                    <form th:action="@{/cart/remove}" method="post" class="inline">
+                        <input type="hidden" name="productId" th:value="${l.product.id}">
+                        <button class="btn btn-ghost btn-sm">Usuń</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="card summary">
+            <div class="summary-row"><span>Razem</span><strong th:text="${#numbers.formatDecimal(total, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></strong></div>
+            <div class="summary-row"><span>Dostępny budżet</span><span th:text="${#numbers.formatDecimal(myBudget, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></span></div>
+            <div class="summary-row" th:with="after=${myBudget.subtract(total)}">
+                <span>Budżet po zamówieniu</span>
+                <strong th:classappend="${after.signum() < 0} ? 'text-danger' : 'text-ok'"
+                        th:text="${#numbers.formatDecimal(after, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></strong>
+            </div>
+            <div class="alert alert-danger" th:if="${myBudget.compareTo(total) < 0}">Wartość koszyka przekracza dostępny budżet.</div>
+            <form th:action="@{/cart/checkout}" method="post" class="stack">
+                <label>Cel / komentarz dla kierownika
+                    <textarea name="comment" rows="2" maxlength="500" placeholder="np. Konferencja kardiologiczna, 12.03"></textarea>
+                </label>
+                <button class="btn btn-primary" th:disabled="${myBudget.compareTo(total) < 0}">Złóż zamówienie</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

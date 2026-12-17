@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Produkty')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Produkty</h1>
+        <a class="btn btn-primary" th:href="@{/admin/products/new}">+ Nowy produkt</a>
+    </div>
+    <table class="table card">
+        <thead><tr><th>SKU</th><th>Nazwa</th><th>Kategoria</th><th class="num">Cena</th><th class="num">Stan</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${products}" th:classappend="${!p.active} ? 'inactive'">
+            <td><code th:text="${p.sku}"></code></td>
+            <td th:text="${p.name}"></td>
+            <td th:text="${p.category}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(p.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+            <td class="num" th:classappend="${p.stock < 20} ? 'text-warn'" th:text="${p.stock}"></td>
+            <td th:text="${p.active} ? 'Aktywny' : 'Ukryty'"></td>
+            <td class="num"><a class="btn btn-ghost btn-sm" th:href="@{/admin/products/{id}(id=${p.id})}">Edytuj</a></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

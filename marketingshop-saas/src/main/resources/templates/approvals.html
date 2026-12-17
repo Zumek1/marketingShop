@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Akceptacje')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Do akceptacji <span class="pill" th:text="${pending.size()}"></span></h1>
+    <p class="muted" th:if="${pending.isEmpty()}">Brak zamówień oczekujących na decyzję. 🎉</p>
+
+    <div class="stack">
+        <article class="card approval" th:each="o : ${pending}">
+            <div class="approval-head">
+                <div>
+                    <a th:href="@{/orders/{id}(id=${o.id})}"><strong th:text="${o.number}"></strong></a>
+                    · <span th:text="${o.requester.fullName}"></span>
+                    <small class="muted" th:text="'(' + ${o.requester.region} + ', ' + ${#temporals.format(o.createdAt, 'dd.MM HH:mm')} + ')'"></small>
+                    <p class="small" th:if="${o.comment}" th:text="'„' + ${o.comment} + '”'"></p>
+                </div>
+                <div class="approval-sum">
+                    <strong th:text="${#numbers.formatDecimal(o.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></strong>
+                    <small class="muted" th:text="'pozostały budżet: ' + ${#numbers.formatDecimal(o.requester.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></small>
+                </div>
+            </div>
+            <ul class="lines">
+                <li th:each="l : ${o.lines}" th:text="${l.quantity} + ' × ' + ${l.productName}"></li>
+            </ul>
+            <div class="actions">
+                <form th:action="@{/orders/{id}/approve(id=${o.id})}" method="post"><button class="btn btn-primary">Akceptuj</button></form>
+                <form th:action="@{/orders/{id}/reject(id=${o.id})}" method="post" class="inline-form">
+                    <input name="note" placeholder="Powód odrzucenia" required>
+                    <button class="btn btn-danger">Odrzuć</button>
+                </form>
+            </div>
+        </article>
+    </div>
+
+    <h2>Ostatnie decyzje</h2>
+    <table class="table card">
+        <thead><tr><th>Numer</th><th>Zamawiający</th><th class="num">Wartość</th><th>Status</th><th>Uwagi</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${decided}">
+            <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.number}"></a></td>
+            <td th:text="${o.requester.fullName}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(o.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+            <td><span th:replace="~{fragments/layout :: status(${o.status})}"></span></td>
+            <td class="small muted" th:text="${o.decisionNote}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

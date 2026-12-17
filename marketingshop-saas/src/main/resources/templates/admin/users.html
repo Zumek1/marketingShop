@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Użytkownicy')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Użytkownicy i budżety</h1>
+    <table class="table card">
+        <thead><tr><th>Imię i nazwisko</th><th>E-mail</th><th>Rola</th><th>Region</th><th>Przełożony</th><th class="num">Budżet</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.fullName}"></td>
+            <td><code th:text="${u.email}"></code></td>
+            <td th:text="${u.role.label}"></td>
+            <td th:text="${u.region}"></td>
+            <td th:text="${u.manager?.fullName}"></td>
+            <td class="num" th:text="${u.role.name() == 'REP'} ? ${#numbers.formatDecimal(u.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł' : '—'"></td>
+            <td class="num"><a class="btn btn-ghost btn-sm" th:if="${u.role.name() == 'REP'}" th:href="@{/admin/users/{id}(id=${u.id})}">Budżet</a></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Dodaj użytkownika</h2>
+    <form class="card stack" th:action="@{/admin/users}" method="post">
+        <div class="row">
+            <label>Imię i nazwisko <input name="fullName" required></label>
+            <label>E-mail <input name="email" type="email" required></label>
+        </div>
+        <div class="row">
+            <label>Rola
+                <select name="role"><option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}"></option></select>
+            </label>
+            <label>Region <input name="region"></label>
+            <label>Przełożony
+                <select name="managerId">
+                    <option value="">—</option>
+                    <option th:each="m : ${managers}" th:value="${m.id}" th:text="${m.fullName}"></option>
+                </select>
+            </label>
+        </div>
+        <label>Hasło startowe (min. 8 znaków) <input name="password" type="password" minlength="8" required></label>
+        <div class="actions"><button class="btn btn-primary">Dodaj</button></div>
+    </form>
+</main>
+</body>
+</html>

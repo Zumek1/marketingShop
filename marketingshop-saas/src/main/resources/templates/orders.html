@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Moje zamówienia')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Moje zamówienia</h1>
+    <p class="muted" th:if="${orders.isEmpty()}">Nie złożono jeszcze żadnego zamówienia.</p>
+    <table class="table card" th:unless="${orders.isEmpty()}">
+        <thead><tr><th>Numer</th><th>Data</th><th>Pozycje</th><th class="num">Wartość</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${orders}">
+            <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.number}"></a></td>
+            <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${o.lines.size()}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(o.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+            <td><span th:replace="~{fragments/layout :: status(${o.status})}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Historia budżetu</h2>
+    <table class="table card">
+        <thead><tr><th>Data</th><th>Operacja</th><th>Zamówienie</th><th class="num">Kwota</th><th class="num">Saldo po</th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${budgetHistory}">
+            <td th:text="${#temporals.format(t.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td><span th:text="${t.type.label}"></span> <small class="muted" th:text="${t.note}"></small></td>
+            <td th:text="${t.order != null} ? ${t.order.number} : '—'"></td>
+            <td class="num" th:classappend="${t.amount.signum() < 0} ? 'text-danger' : 'text-ok'"
+                th:text="${#numbers.formatDecimal(t.amount, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(t.balanceAfter, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

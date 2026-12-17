@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head th:replace="~{fragments/layout :: head('Katalog')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Katalog materiałów</h1>
+        <form class="filters" th:action="@{/catalog}" method="get">
+            <input type="search" name="q" th:value="${q}" placeholder="Szukaj po nazwie lub SKU">
+            <select name="category" onchange="this.form.submit()">
+                <option value="">Wszystkie kategorie</option>
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}" th:selected="${c == category}"></option>
+            </select>
+            <button class="btn btn-ghost">Filtruj</button>
+        </form>
+    </div>
+
+    <p class="muted" th:if="${products.isEmpty()}">Brak produktów spełniających kryteria.</p>
+
+    <div class="grid">
+        <article class="card product" th:each="p : ${products}">
+            <div class="thumb" th:text="${#strings.substring(p.name, 0, 1)}">U</div>
+            <div class="product-body">
+                <span class="tag" th:text="${p.category}"></span>
+                <h3 th:text="${p.name}"></h3>
+                <p class="muted small" th:text="${p.description}"></p>
+                <div class="product-meta">
+                    <strong class="price" th:text="${#numbers.formatDecimal(p.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' zł'"></strong>
+                    <span class="small" th:classappend="${p.stock < 20} ? 'text-warn' : 'muted'"
+                          th:text="'Dostępne: ' + ${p.stock} + ' szt.'"></span>
+                </div>
+                <form th:action="@{/cart/add}" method="post" class="add-form" th:if="${p.stock > 0}">
+                    <input type="hidden" name="productId" th:value="${p.id}">
+                    <input type="number" name="quantity" value="1" min="1" th:max="${p.stock}" aria-label="Ilość">
+                    <button class="btn btn-primary">Do koszyka</button>
+                </form>
+                <p class="text-danger small" th:if="${p.stock == 0}">Brak na magazynie</p>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>
