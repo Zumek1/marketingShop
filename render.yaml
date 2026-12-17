@@ -1,0 +1,10 @@
+# Render Blueprint: New → Blueprint → wybierz to repozytorium i gałąź.
+services:
+  - type: web
+    name: marketingshop-demo
+    runtime: docker
+    plan: free
+    rootDir: marketingshop-saas
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    autoDeploy: true
