@@ -85,8 +85,10 @@ public class AdminController {
             return "redirect:/admin/products" + (id == null ? "/new" : "/" + id);
         }
         if (id == null) {
-            products.save(new Product(companies.getReferenceById(me.getCompanyId()), sku.trim(), name.trim(),
-                    category, description, price, stock));
+            Product product = new Product(companies.getReferenceById(me.getCompanyId()), sku.trim(), name.trim(),
+                    category, description, price, stock);
+            product.update(sku.trim(), name.trim(), category, description, price, stock, active);
+            products.save(product);
         } else {
             products.findByIdAndCompanyId(id, me.getCompanyId()).orElseThrow()
                     .update(sku.trim(), name.trim(), category, description, price, stock, active);

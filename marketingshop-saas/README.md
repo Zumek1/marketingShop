@@ -5,6 +5,15 @@ Wewnętrzny sklep z materiałami marketingowymi dla firm z handlowcami w terenie
 zamówienia przechodzą przez **akceptację przełożonego**, magazyn je **wysyła**,
 a dział marketingu ma **raporty wydatków**. Jedna instalacja obsługuje wiele firm.
 
+## Dokumentacja
+
+- 📘 [Instrukcja użytkownika](docs/instrukcja-uzytkownika.md): przedstawiciel, kierownik, magazyn
+- 🛠️ [Instrukcja administratora](docs/administrator.md): produkty, użytkownicy, budżety, e-maile
+- 🚀 [Wdrożenie i konfiguracja](docs/wdrozenie.md): Render, SMTP, PostgreSQL
+- 🧩 [Architektura techniczna](docs/architektura.md): dla programistów
+
+![Katalog przedstawiciela](docs/img/02-katalog.png)
+
 ## Uruchomienie
 
 Wymagania: Java 21 i Maven.
